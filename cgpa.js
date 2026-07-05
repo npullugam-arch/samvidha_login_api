@@ -90,6 +90,19 @@ async function getCGPA(samvidhaId, password) {
         // Wait for the credit register table
         await page.waitForSelector("table.table-bordered");
 
+
+
+    const semesterMap = {
+    "I SEMESTER": 1,
+    "II SEMESTER": 2,
+    "III SEMESTER": 3,
+    "IV SEMESTER": 4,
+    "V SEMESTER": 5,
+    "VI SEMESTER": 6,
+    "VII SEMESTER": 7,
+    "VIII SEMESTER": 8
+};
+
        const semesters = await page.evaluate(() => {
 
     const result = [];
@@ -115,19 +128,32 @@ async function getCGPA(samvidhaId, password) {
             !text.includes("Cumulative Grade Point Average")
         ) {
 
-            currentSemester = {
+           const semesterMap = {
+    "I SEMESTER": 1,
+    "II SEMESTER": 2,
+    "III SEMESTER": 3,
+    "IV SEMESTER": 4,
+    "V SEMESTER": 5,
+    "VI SEMESTER": 6,
+    "VII SEMESTER": 7,
+    "VIII SEMESTER": 8
+};
 
-                semester: text,
+currentSemester = {
 
-                subjects: [],
+    semester: semesterMap[text.trim()] || null,
 
-                totalCredits: 0,
+    semester_name: text.trim(),
 
-                sgpa: null,
+    subjects: [],
 
-                cgpa: null
+    totalCredits: 0,
 
-            };
+    sgpa: null,
+
+    cgpa: null
+
+};
 
             result.push(currentSemester);
 
