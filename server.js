@@ -1,10 +1,10 @@
-
 const { supabase } = require("./supabase");
 const express = require("express");
 const cors = require("cors");
 
 const { loginToSamvidha } = require("./playwright");
 const { getProfile } = require("./profile");
+const { getCGPA } = require("./cgpa");
 const { initBrowser, closeBrowser } = require("./browser");
 
 const app = express();
@@ -21,6 +21,7 @@ const PORT = process.env.PORT || 3000;
     try {
 
         await initBrowser();
+
         console.log("✅ Playwright Browser Initialized");
 
     } catch (error) {
@@ -36,15 +37,15 @@ const PORT = process.env.PORT || 3000;
 app.get("/", (req, res) => {
 
     res.json({
+
         success: true,
         message: "Samvidha Login API is Running 🚀"
+
     });
 
 });
 
-
-
-
+// ---------------- Test Database ----------------
 
 app.get("/test-db", async (req, res) => {
 
@@ -62,20 +63,25 @@ app.get("/test-db", async (req, res) => {
         }
 
         return res.json({
+
             success: true,
             data
+
         });
 
     } catch (error) {
 
         return res.status(500).json({
+
             success: false,
             message: error.message
+
         });
 
     }
 
 });
+
 // ---------------- LOGIN API ----------------
 
 app.post("/login", async (req, res) => {
@@ -87,8 +93,10 @@ app.post("/login", async (req, res) => {
         if (!samvidhaId || !password) {
 
             return res.status(400).json({
+
                 success: false,
                 message: "Samvidha ID and Password are required."
+
             });
 
         }
@@ -110,8 +118,10 @@ app.post("/login", async (req, res) => {
         console.error(error);
 
         return res.status(500).json({
+
             success: false,
             message: error.message
+
         });
 
     }
@@ -129,8 +139,10 @@ app.post("/profile", async (req, res) => {
         if (!samvidhaId || !password) {
 
             return res.status(400).json({
+
                 success: false,
                 message: "Samvidha ID and Password are required."
+
             });
 
         }
@@ -152,8 +164,56 @@ app.post("/profile", async (req, res) => {
         console.error(error);
 
         return res.status(500).json({
+
             success: false,
             message: error.message
+
+        });
+
+    }
+
+});
+
+// ---------------- CGPA API ----------------
+
+app.post("/cgpa", async (req, res) => {
+
+    try {
+
+        const { samvidhaId, password } = req.body;
+
+        if (!samvidhaId || !password) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Samvidha ID and Password are required."
+
+            });
+
+        }
+
+        console.log("==================================");
+        console.log("CGPA REQUEST");
+        console.log("Samvidha ID :", samvidhaId);
+        console.log("==================================");
+
+        const result = await getCGPA(
+            samvidhaId,
+            password
+        );
+
+        return res.json(result);
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+
+            success: false,
+            message: error.message
+
         });
 
     }
@@ -179,6 +239,7 @@ process.on("SIGINT", async () => {
     server.close(() => {
 
         console.log("✅ Server Closed");
+
         process.exit(0);
 
     });
@@ -194,6 +255,7 @@ process.on("SIGTERM", async () => {
     server.close(() => {
 
         console.log("✅ Server Closed");
+
         process.exit(0);
 
     });
