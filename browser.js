@@ -7,8 +7,7 @@ let browser = null;
 const SESSION_FOLDER = path.join(__dirname, "sessions");
 
 /**
- * Get Browser
- * If browser is closed/crashed, launch again.
+ * Initialize Browser
  */
 async function initBrowser() {
 
@@ -52,7 +51,18 @@ async function initBrowser() {
 }
 
 /**
- * Create Page
+ * Returns Browser Instance
+ * (Used by login API to create a fresh context)
+ */
+async function getBrowser() {
+
+    return await initBrowser();
+
+}
+
+/**
+ * Get Page
+ * (Used by Profile / CGPA / Background Sync)
  */
 async function getPage(samvidhaId = null) {
 
@@ -153,6 +163,7 @@ async function closeBrowser() {
 module.exports = {
 
     initBrowser,
+    getBrowser,
     getPage,
     closePage,
     closeBrowser

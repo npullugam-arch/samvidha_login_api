@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const { getPage, closePage } = require("./browser");
+const { getBrowser, closePage } = require("./browser");
 
 const SESSION_FOLDER = path.join(__dirname, "sessions");
 
@@ -11,68 +11,54 @@ async function loginToSamvidha(samvidhaId, password) {
 
     try {
 
-        const browserData = await getPage(samvidhaId);
+        // =====================================
+        // ALWAYS CREATE A FRESH CONTEXT
+        // (DO NOT USE SAVED SESSION)
+        // =====================================
 
-        context = browserData.context;
-        const page = browserData.page;
+        const browser = await getBrowser();
+
+        context = await browser.newContext();
+
+        const page = await context.newPage();
+
+        page.setDefaultTimeout(15000);
 
         const sessionFile = path.join(
             SESSION_FOLDER,
             `${samvidhaId}.json`
         );
 
-        // If session exists, try to reuse it
-        if (fs.existsSync(sessionFile)) {
-
-            console.log("✅ Trying Saved Session...");
-
-            await page.goto(
-                "https://samvidha.iare.ac.in/home",
-                {
-                    waitUntil: "domcontentloaded",
-                    timeout: 60000
-                }
-            );
-
-            if (page.url().includes("/home")) {
-
-                return {
-                    success: true,
-                    message: "Login Successful (Session Reused)",
-                    currentUrl: page.url(),
-                    pageTitle: await page.title(),
-                    studentName: await page.locator("body").textContent()
-                };
-
-            }
-
-            console.log("⚠️ Session Expired.");
-
-        }
-
-        // Fresh Login
         console.log("🔐 Performing Fresh Login...");
 
         await page.goto(
             "https://samvidha.iare.ac.in/",
             {
                 waitUntil: "domcontentloaded",
-                timeout: 30000
+                timeout: 15000
             }
         );
+
+        // Wait for login form
+        await page.waitForSelector("#txt_uname", {
+            timeout: 5000
+        });
 
         await page.fill("#txt_uname", samvidhaId);
         await page.fill("#txt_pwd", password);
 
-        await Promise.all([
-            page.waitForNavigation({
-                waitUntil: "domcontentloaded",
-                timeout: 15000
-            }),
-            page.click("#but_submit")
-        ]);
+        // Click Login
+        await page.click("#but_submit");
 
-        if (!page.url().includes("/home")) {
+        // Wait only until dashboard URL appears
+        await page.waitForURL("**/home**", {
+            timeout: 8000
+        }).catch(() => {});
+
+        const currentUrl = page.url();
+
+        // Invalid login
+        if (!currentUrl.includes("/home")) {
 
             return {
                 success: false,
@@ -81,6 +67,10 @@ async function loginToSamvidha(samvidhaId, password) {
 
         }
 
+        // =====================================
+        // SAVE SESSION
+        // =====================================
+
         if (!fs.existsSync(SESSION_FOLDER)) {
 
             fs.mkdirSync(SESSION_FOLDER);
@@ -88,9 +78,7 @@ async function loginToSamvidha(samvidhaId, password) {
         }
 
         await context.storageState({
-
             path: sessionFile
-
         });
 
         console.log("💾 Session Saved.");
@@ -98,9 +86,13 @@ async function loginToSamvidha(samvidhaId, password) {
         return {
 
             success: true,
+
             message: "Login Successful",
-            currentUrl: page.url(),
+
+            currentUrl,
+
             pageTitle: await page.title(),
+
             studentName: await page.locator("body").textContent()
 
         };
@@ -112,6 +104,7 @@ async function loginToSamvidha(samvidhaId, password) {
         return {
 
             success: false,
+
             message: error.message
 
         };
