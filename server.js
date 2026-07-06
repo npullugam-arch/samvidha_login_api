@@ -1,11 +1,23 @@
-const { supabase } = require("./supabase");
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
+
+const { supabase } = require("./supabase");
 
 const { loginToSamvidha } = require("./playwright");
 const { getProfile } = require("./profile");
 const { getCGPA } = require("./cgpa");
-const { initBrowser, closeBrowser } = require("./browser");
+
+const {
+    initBrowser,
+    closeBrowser
+} = require("./browser");
+
+// ===============================
+// START CRON JOB
+// ===============================
+require("./cron");
 
 const app = express();
 
@@ -14,7 +26,9 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 
-// ---------------- Initialize Browser ----------------
+// ===============================
+// Initialize Browser
+// ===============================
 
 (async () => {
 
@@ -32,7 +46,9 @@ const PORT = process.env.PORT || 3000;
 
 })();
 
-// ---------------- Home Route ----------------
+// ===============================
+// Home Route
+// ===============================
 
 app.get("/", (req, res) => {
 
@@ -45,7 +61,9 @@ app.get("/", (req, res) => {
 
 });
 
-// ---------------- Test Database ----------------
+// ===============================
+// Test Database
+// ===============================
 
 app.get("/test-db", async (req, res) => {
 
@@ -82,7 +100,9 @@ app.get("/test-db", async (req, res) => {
 
 });
 
-// ---------------- LOGIN API ----------------
+// ===============================
+// Login API
+// ===============================
 
 app.post("/login", async (req, res) => {
 
@@ -128,7 +148,9 @@ app.post("/login", async (req, res) => {
 
 });
 
-// ---------------- PROFILE API ----------------
+// ===============================
+// Profile API
+// ===============================
 
 app.post("/profile", async (req, res) => {
 
@@ -174,7 +196,9 @@ app.post("/profile", async (req, res) => {
 
 });
 
-// ---------------- CGPA API ----------------
+// ===============================
+// CGPA API
+// ===============================
 
 app.post("/cgpa", async (req, res) => {
 
@@ -220,21 +244,35 @@ app.post("/cgpa", async (req, res) => {
 
 });
 
-// ---------------- Start Server ----------------
+// ===============================
+// Start Server
+// ===============================
 
 const server = app.listen(PORT, () => {
 
-    console.log(`🚀 Server running on port ${PORT}`);
+    console.log("========================================");
+    console.log(`🚀 Server running on Port ${PORT}`);
+    console.log("========================================");
 
 });
 
-// ---------------- Graceful Shutdown ----------------
+// ===============================
+// Graceful Shutdown
+// ===============================
 
-process.on("SIGINT", async () => {
+async function shutdown() {
 
     console.log("\n🛑 Shutting down server...");
 
-    await closeBrowser();
+    try {
+
+        await closeBrowser();
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
 
     server.close(() => {
 
@@ -244,20 +282,7 @@ process.on("SIGINT", async () => {
 
     });
 
-});
+}
 
-process.on("SIGTERM", async () => {
-
-    console.log("\n🛑 Shutting down server...");
-
-    await closeBrowser();
-
-    server.close(() => {
-
-        console.log("✅ Server Closed");
-
-        process.exit(0);
-
-    });
-
-});
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

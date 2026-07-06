@@ -166,30 +166,53 @@ currentSemester = {
 
         // ---------------- Subject Row ----------------
 
-        if (
-            cells.length >= 8 &&
-            /^\d+$/.test(cells[0].innerText.trim())
-        ) {
+      const sno = cells[0]?.innerText.trim();
+const courseCode = cells[1]?.innerText.trim();
 
-            currentSemester.subjects.push({
+if (
+    /^\d+$/.test(sno) &&
+    courseCode &&
+    courseCode.length > 0
+)
 
-                sno: cells[0].innerText.trim(),
+        {
 
-                courseCode: cells[1].innerText.trim(),
+           currentSemester.subjects.push({
 
-                courseName: cells[2].innerText.trim(),
+    sno: Number(sno),
 
-                grade: cells[3].innerText.trim(),
+    courseCode: courseCode,
 
-                gradePoint: cells[4].innerText.trim(),
+    courseName: cells[2]?.innerText.trim() || null,
 
-                status: cells[5].innerText.trim(),
+    grade:
+        cells[3]?.innerText.trim() === "-" ||
+        !cells[3]?.innerText.trim()
+            ? null
+            : cells[3].innerText.trim(),
 
-                credits: parseFloat(cells[6].innerText.trim()) || 0,
+    gradePoint:
+        cells[4]?.innerText.trim() === "-" ||
+        !cells[4]?.innerText.trim()
+            ? null
+            : Number(cells[4].innerText.trim()),
 
-                attendance: cells[7].innerText.trim()
+    status:
+        cells[5]?.innerText.trim() || null,
 
-            });
+    credits:
+        cells[6]?.innerText.trim() === "-" ||
+        !cells[6]?.innerText.trim()
+            ? null
+            : Number(cells[6].innerText.trim()),
+
+    attendance:
+        cells[7]?.innerText.trim() === "-" ||
+        !cells[7]?.innerText.trim()
+            ? null
+            : cells[7].innerText.trim()
+
+});
 
             continue;
 
@@ -251,6 +274,14 @@ currentSemester = {
     return result;
 
 });
+
+console.log(
+    "Subjects Parsed:",
+    semesters.reduce(
+        (count, sem) => count + sem.subjects.length,
+        0
+    )
+);
 
         return {
 
