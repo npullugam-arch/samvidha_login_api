@@ -8,6 +8,9 @@ const { supabase } = require("./supabase");
 const { loginToSamvidha } = require("./playwright");
 const { getProfile } = require("./profile");
 const { getCGPA } = require("./cgpa");
+const { syncStudent } = require("./syncStudent");
+
+
 
 const {
     initBrowser,
@@ -223,6 +226,55 @@ app.post("/cgpa", async (req, res) => {
         console.log("==================================");
 
         const result = await getCGPA(
+            samvidhaId,
+            password
+        );
+
+        return res.json(result);
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+
+            success: false,
+            message: error.message
+
+        });
+
+    }
+
+});
+
+
+// ===============================
+// Sync Student API
+// ===============================
+
+app.post("/sync-student", async (req, res) => {
+
+    try {
+
+        const { samvidhaId, password } = req.body;
+
+        if (!samvidhaId || !password) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Samvidha ID and Password are required."
+
+            });
+
+        }
+
+        console.log("==================================");
+        console.log("SYNC STUDENT REQUEST");
+        console.log("Samvidha ID :", samvidhaId);
+        console.log("==================================");
+
+        const result = await syncStudent(
             samvidhaId,
             password
         );
