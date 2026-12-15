@@ -1,122 +1,52 @@
-# 🔐 Samvidha Login API
+# Samvidha Portal API
 
-### Simplifying Student Portal Authentication Through API Integration
+A Node.js API integrating with the Samvidha student portal through Playwright, with student-profile and CGPA retrieval and Supabase synchronization.
 
-A backend API designed to simplify authentication with the **Samvidha Student Portal**, providing an integration layer for applications, automation workflows, and AI-powered student assistants.
+## Features
 
-<p align="center">
-  <b>Secure Authentication • API Integration • Automation Ready</b>
-</p>
+- Portal authentication through a browser automation layer.
+- Student profile and CGPA retrieval.
+- Per-student synchronization and scheduled workflow modules.
+- Supabase persistence integration.
 
----
+## Stack
 
-## 🚀 About the Project
+Node.js 22, Express 5, Playwright, Supabase JavaScript client, dotenv, and node-cron.
 
-**Samvidha Login API** is a project focused on making student portal authentication easier to integrate into external applications and automated systems.
+## Configure and run
 
-Instead of building separate authentication logic for every application, this project aims to provide a reusable API layer that handles login interactions and session management.
-
-It can serve as a foundation for building smarter student services, academic assistants, and automated workflows.
-
-## ✨ Key Features
-
-- 🔐 **Student Authentication** – Simplified login integration with the Samvidha portal.
-- 🍪 **Session Handling** – Manages authentication session information.
-- ⚡ **API-Based Architecture** – Makes portal integration easier for external applications.
-- 🤖 **AI Integration Ready** – Designed to support AI-powered student assistant applications.
-- 🔄 **Workflow Automation** – Suitable for integration with n8n and other automation platforms.
-- 🧩 **Reusable Backend** – Provides a foundation for multiple student-focused applications.
-
-## 💡 Why This Project?
-
-Student portals contain important academic information, but accessing that information through separate applications can require repeated integration work.
-
-Samvidha Login API aims to simplify this process by providing a centralized authentication layer that other applications can build upon.
-
-**The goal:** Make student services easier to access, integrate, and automate.
-
-## 🏗️ Architecture & Integration
-
-```text
-      Student Application
-              |
-              ▼
-       Samvidha Login API
-              |
-              ▼
-      Authentication Layer
-              |
-              ▼
-     Samvidha Student Portal
-              |
-              ▼
-      Session Management
-```
-
-## 🔗 Potential Integrations
-
-| Platform | Purpose |
-|---|---|
-| Telegram Bot | Student assistant |
-| n8n | Workflow automation |
-| AI Agents | Intelligent student support |
-| Web Applications | Student portal integration |
-| Backend Services | Reusable authentication |
-
-## 🛠️ Technology Stack
-
-Update this section with the actual technologies used in the project.
-
-## ⚙️ Getting Started
-
-### 1. Clone the Repository
+Install Node.js 22 and npm. Use your own Supabase development project and only accounts you are authorized to access.
 
 ```bash
-git clone https://github.com/npullugam-arch/samvidha_login_api.git
+npm ci
+npx playwright install chromium
+npm start
 ```
 
-### 2. Navigate to the Project
+Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in an untracked local `.env` or hosting environment. Review `server.js` for `PORT` and startup behavior, and `browser.js`/`playwright.js` for browser-runtime settings. A Dockerfile is included for container deployment.
 
-```bash
-cd samvidha_login_api
-```
+## API surface
 
-### 3. Install Dependencies
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | Service status |
+| POST | `/login` | Portal login |
+| POST | `/profile` | Retrieve profile |
+| POST | `/cgpa` | Retrieve CGPA |
+| POST | `/sync-student` | Synchronize student information |
 
-Follow the installation instructions for the project's actual technology stack.
+The POST handlers expect `samvidhaId` and `password`. Do not use real credentials in screenshots, committed examples, or logs. The source also includes a `/test-db` diagnostic route; review access controls before exposing a deployment.
 
-### 4. Configure Environment Variables
+## Source layout
 
-Add the required configuration and credentials using environment variables.
+- `server.js`: HTTP routes and server lifecycle.
+- `browser.js` and `playwright.js`: browser automation.
+- `profile.js`, `cgpa.js`: portal retrieval.
+- `syncStudent.js`, `syncAllStudents.js`, `cron.js`: synchronization modules.
+- `supabase.js`: database client configuration.
 
-### 5. Run the Application
+## Verification and deployment limits
 
-Start the API using the appropriate command for your project.
+There is no automated test suite configured; the current `npm test` script intentionally exits with an error. Test manually with an authorized test account and a separate database. Portal changes, browser dependencies, and account restrictions can affect automation.
 
-## 🔒 Security & Privacy
-
-Security is important when handling student authentication.
-
-- Never expose student credentials.
-- Store sensitive information securely.
-- Keep API secrets and session cookies out of source control.
-- Use environment variables for confidential configuration.
-- Handle authentication sessions responsibly.
-
-## 🎯 Project Vision
-
-To build a reusable integration layer that makes student portal services more accessible through modern APIs, automation, and AI-powered applications.
-
-## 👨‍💻 Developer
-
-**Nanda Kishore**
-
-GitHub: [@npullugam-arch](https://github.com/npullugam-arch)
-
----
-
-<p align="center">
-  <b>Built to simplify student access. Designed for smarter integrations.</b>
-  <br/>
-  ⭐ If you find this project useful, consider giving it a star!
-</p>
+Treat portal session state and service-role credentials as secrets. The ignore rules prevent new local environment/session artifacts from being added, but do not erase files already committed or remove Git history. Review and rotate previously exposed credentials and invalidate any exposed sessions before public use. Add appropriate authentication, rate limits, restricted CORS, and protected diagnostics before exposing this API to untrusted clients.
