@@ -49,4 +49,6 @@ The POST handlers expect `samvidhaId` and `password`. Do not use real credential
 
 There is no automated test suite configured; the current `npm test` script intentionally exits with an error. Test manually with an authorized test account and a separate database. Portal changes, browser dependencies, and account restrictions can affect automation.
 
+Environment and session artifacts have been removed from the current branch, but historical commits may still contain them.
+
 Treat portal session state and service-role credentials as secrets. The ignore rules prevent new local environment/session artifacts from being added, but do not erase files already committed or remove Git history. Review and rotate previously exposed credentials and invalidate any exposed sessions before public use. Add appropriate authentication, rate limits, restricted CORS, and protected diagnostics before exposing this API to untrusted clients.
